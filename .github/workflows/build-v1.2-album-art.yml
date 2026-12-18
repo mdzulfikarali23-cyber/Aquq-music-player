@@ -1,0 +1,68 @@
+name: Build Aqua Music Player v1.2 Album Art APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [aqua-v1.2-album-art]
+    paths:
+      - 'AquaMusicPlayer-Android-Source-v1.2-Album-Art.zip'
+      - '.github/workflows/build-v1.2-album-art.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout v1.2 branch
+        uses: actions/checkout@v4
+
+      - name: Extract v1.2 Android source
+        run: |
+          unzip -q AquaMusicPlayer-Android-Source-v1.2-Album-Art.zip -d extracted
+          APP_GRADLE="$(find extracted -path '*/app/build.gradle' -o -path '*/app/build.gradle.kts' | head -n 1)"
+          if [ -z "$APP_GRADLE" ]; then
+            echo "Could not find app/build.gradle in the v1.2 ZIP"
+            find extracted -maxdepth 4 -type f | head -80
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$(dirname "$APP_GRADLE")")"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Android project: $PROJECT_DIR"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build v1.2 debug APK
+        run: |
+          cd "$PROJECT_DIR"
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew --no-daemon assembleDebug
+          else
+            gradle --no-daemon assembleDebug
+          fi
+
+      - name: Upload v1.2 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AquaMusicPlayer-v1.2-Album-Art-debug-apk
+          path: "${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk"
+          if-no-files-found: error
