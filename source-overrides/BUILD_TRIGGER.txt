@@ -1,1 +1,2 @@
-Build pipeline verification requested on 2026-12-19. This trigger rebuilds the currently committed source-overrides; it does not represent the new v1.5 redesign source.
+Build pipeline verification requested on 2026-12-19.
+This build includes the Continue Listening button, saved last-song ID, and saved playback position. It uses the existing Media3 PlaybackService from the v1.3 base project.
