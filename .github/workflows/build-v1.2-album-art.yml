@@ -10,7 +10,7 @@ on:
     paths:
       - 'AquaMusicPlayer-Android-Source-v1.2-Album-Art.zip'
       - '.github/workflows/build-v1.2-album-art.yml'
-      - '.github/workflows/build-v1.2-album-art.yml'
+      - 'README.md'
 
 permissions:
   contents: read
