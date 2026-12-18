@@ -23,7 +23,7 @@ jobs:
           set -euxo pipefail
           unzip -t AquaMusicPlayer-Android-Source-v1.2-Album-Art.zip
           unzip -q AquaMusicPlayer-Android-Source-v1.2-Album-Art.zip -d extracted
-          APP_GRADLE="$(find extracted -type f \\( -name 'build.gradle' -o -name 'build.gradle.kts' \\) -path '*/app/*' -print -quit)"
+          APP_GRADLE="$(find extracted -type f -name 'build.gradle.kts' -path '*/app/*' -print -quit)"
           if [ -z "$APP_GRADLE" ]; then
             echo "App Gradle file was not found in the source archive"
             find extracted -maxdepth 6 -type f | sort | head -120
