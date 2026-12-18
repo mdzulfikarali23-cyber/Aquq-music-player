@@ -55,6 +55,34 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Align Java and Kotlin JVM targets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("$PROJECT_DIR/app/build.gradle")
+          if not p.exists():
+              p = Path("$PROJECT_DIR/app/build.gradle.kts")
+          s = p.read_text()
+          if "compileOptions" not in s:
+              s = s.replace("android {", """android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          """, 1)
+          if "kotlinOptions" not in s:
+              pos = s.find("android {")
+              if pos >= 0:
+                  start = s.find("{", pos) + 1
+                  s = s[:start] + """
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          """ + s[start:]
+          p.write_text(s)
+          print("Aligned Java/Kotlin targets to JVM 17 in", p)
+          PY
+
       - name: Build v1.2 debug APK
         run: |
           cd "$PROJECT_DIR"
