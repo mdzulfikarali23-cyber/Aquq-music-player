@@ -87,18 +87,36 @@ jobs:
           print("Aligned Java/Kotlin targets to JVM 17 in", p)
           PY
 
-      - name: Remove incorrect onOpen argument from PlayerScreen
+      - name: Add required MiniPlayer onOpen callback
         run: |
           python3 - <<'PY'
           import os
           from pathlib import Path
           p = Path(os.environ["PROJECT_DIR"]) / "app/src/main/java/com/aquamusic/player/MainActivity.kt"
           s = p.read_text()
-          s = s.replace("                        onOpen = { showPlayer = false },\n", "", 1)
+          signature = s.find("@Composable private fun MiniPlayer")
+          call = s.find("MiniPlayer(", 0, signature)
+          if call < 0:
+              raise SystemExit("MiniPlayer call site not found")
+          depth = 0
+          close = -1
+          for i in range(call + len("MiniPlayer("), len(s)):
+              if s[i] == "(":
+                  depth += 1
+              elif s[i] == ")":
+                  if depth == 0:
+                      close = i
+                      break
+                  depth -= 1
+          if close < 0:
+              raise SystemExit("Could not parse MiniPlayer call")
+          block = s[call:close]
+          if "onOpen" not in block:
+              s = s[:close] + "onOpen = { showPlayer = true },\n                    " + s[close:]
           p.write_text(s)
-          print("Removed unsupported onOpen named argument from PlayerScreen call")
+          print("Added required onOpen callback to MiniPlayer call")
           PY
-          nl -ba "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/MainActivity.kt" | sed -n '90,125p'
+          nl -ba "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/MainActivity.kt" | sed -n '100,120p'
 
       - name: Inspect player composable signatures and call
         run: |
