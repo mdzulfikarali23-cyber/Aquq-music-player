@@ -20,24 +20,36 @@ jobs:
 
       - name: Extract base Android source
         run: |
+          set -euxo pipefail
+          unzip -t AquaMusicPlayer-Android-Source-v1.2-Album-Art.zip
           unzip -q AquaMusicPlayer-Android-Source-v1.2-Album-Art.zip -d extracted
-          APP_GRADLE="$(find extracted -type f \( -name 'build.gradle' -o -name 'build.gradle.kts' \) -path '*/app/*' -print -quit)"
+          APP_GRADLE="$(find extracted -type f \\( -name 'build.gradle' -o -name 'build.gradle.kts' \\) -path '*/app/*' -print -quit)"
+          if [ -z "$APP_GRADLE" ]; then
+            echo "App Gradle file was not found in the source archive"
+            find extracted -maxdepth 6 -type f | sort | head -120
+            exit 1
+          fi
           PROJECT_DIR="$(dirname "$(dirname "$APP_GRADLE")")"
-          if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/src/main/AndroidManifest.xml" ]; then
-            echo "Android project structure not found in v1.2 source archive"
-            find extracted -maxdepth 4 -type f | head -80
+          echo "Detected app Gradle file: $APP_GRADLE"
+          echo "Detected project root: $PROJECT_DIR"
+          if [ ! -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml" ]; then
+            echo "Android manifest not found at $PROJECT_DIR/app/src/main/AndroidManifest.xml"
+            find extracted -maxdepth 7 -type f | sort | head -160
             exit 1
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          test -f "$PROJECT_DIR/src/main/AndroidManifest.xml"
 
       - name: Apply v1.4 Light UI source
         run: |
+          set -euxo pipefail
+          mkdir -p "$PROJECT_DIR/app/src/main/java/com/aquamusic/player"
+          mkdir -p "$PROJECT_DIR/app/src/main/res/values"
           rm -f "$PROJECT_DIR/app/build.gradle.kts"
           cp source-overrides/app/build.gradle "$PROJECT_DIR/app/build.gradle"
           cp source-overrides/app/src/main/java/com/aquamusic/player/MainActivity.java "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/MainActivity.java"
           cp source-overrides/app/src/main/java/com/aquamusic/player/Song.java "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/Song.java"
           cp source-overrides/app/src/main/res/values/styles.xml "$PROJECT_DIR/app/src/main/res/values/styles.xml"
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -46,6 +58,7 @@ jobs:
 
       - name: Locate Android SDK Manager
         run: |
+          set -euxo pipefail
           export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager -print -quit)"
