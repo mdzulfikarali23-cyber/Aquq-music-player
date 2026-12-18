@@ -35,6 +35,50 @@ jobs:
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
           echo "Android project: $PROJECT_DIR"
 
+      - name: Add professional Aqua Music Player launcher icon
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          project = Path(os.environ["PROJECT_DIR"])
+          res = project / "app/src/main/res"
+          (res / "values").mkdir(parents=True, exist_ok=True)
+          (res / "mipmap-anydpi-v26").mkdir(parents=True, exist_ok=True)
+          (res / "values/colors.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+          <resources><color name="aqua_icon_background">#101A35</color></resources>
+          """)
+          (res / "drawable/ic_launcher_foreground.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#24D9D2" android:pathData="M54,12 C31,12 13,30 13,53 C13,76 31,94 54,94 C77,94 95,76 95,53 C95,30 77,12 54,12 Z"/>
+              <path android:fillColor="#7557F6" android:pathData="M54,18 C34,18 18,34 18,54 C18,74 34,90 54,90 C74,90 90,74 90,54 C90,34 74,18 54,18 Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M49,31 L49,65 C46,63 42,62 38,63 C30,64 25,70 27,76 C29,82 37,84 44,81 C51,78 55,73 55,66 L55,43 L75,38 L75,59 C72,57 68,56 64,57 C56,58 51,64 53,70 C55,76 63,78 70,75 C77,72 81,67 81,60 L81,27 Z"/>
+              <path android:fillColor="#B9FFF9" android:pathData="M34,25 L38,25 L38,33 L34,33 Z M42,20 L46,20 L46,33 L42,33 Z M50,17 L54,17 L54,33 L50,33 Z M58,20 L62,20 L62,33 L58,33 Z M66,25 L70,25 L70,33 L66,33 Z"/>
+          </vector>
+          """)
+          (res / "mipmap-anydpi-v26/ic_launcher.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/aqua_icon_background"/>
+              <foreground android:drawable="@drawable/ic_launcher_foreground"/>
+          </adaptive-icon>
+          """)
+          ns = "{http://schemas.android.com/apk/res/android}"
+          manifests = list((project / "app/src/main").glob("**/AndroidManifest.xml"))
+          if not manifests:
+              raise SystemExit("AndroidManifest.xml not found")
+          for manifest in manifests:
+              tree = ET.parse(manifest)
+              app = tree.getroot().find("application")
+              if app is None:
+                  raise SystemExit("application element missing in manifest")
+              app.set(ns+"icon", "@mipmap/ic_launcher")
+              app.set(ns+"roundIcon", "@mipmap/ic_launcher")
+              tree.write(manifest, encoding="utf-8", xml_declaration=True)
+          print("Launcher adaptive icon installed and manifest updated.")
+          PY
+
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
