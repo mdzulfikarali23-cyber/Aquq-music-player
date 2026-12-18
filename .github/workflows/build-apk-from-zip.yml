@@ -38,7 +38,8 @@ jobs:
           cp source-overrides/app/src/main/res/values/styles.xml "$PROJECT_DIR/app/src/main/res/values/styles.xml"
           python3 - <<'PY'
           from pathlib import Path
-          service = Path("${PROJECT_DIR}/src/main/java/com/aquamusic/player/PlaybackService.java")
+          import os
+          service = Path(os.environ["PROJECT_DIR"]) / "src/main/java/com/aquamusic/player/PlaybackService.java"
           s = service.read_text()
           start = s.find("        player.addAudioListener(")
           if start != -1:
@@ -86,5 +87,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: AquaMusicPlayer-v1.4-Light-UI-debug-apk
-          path: extracted/AquaMusicPlayer/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
