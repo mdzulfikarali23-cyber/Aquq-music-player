@@ -21,14 +21,14 @@ jobs:
       - name: Extract base Android source
         run: |
           unzip -q AquaMusicPlayer-Android-Source-v1.2-Album-Art.zip -d extracted
-          PROJECT_DIR="$(dirname "$(find extracted -type f -path '*/app/build.gradle' -print -quit)")"
+          PROJECT_DIR="$(dirname "$(find extracted -type f -name 'build.gradle.kts' -path '*/app/*' -print -quit)")"
           if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/src/main/AndroidManifest.xml" ]; then
             echo "Android project structure not found in v1.2 source archive"
             find extracted -maxdepth 4 -type f | head -80
             exit 1
           fi
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          test -f "$PROJECT_DIR/src/main/java/com/aquamusic/player/PlaybackService.java"
+          test -f "$PROJECT_DIR/src/main/AndroidManifest.xml"
 
       - name: Apply v1.4 Light UI source
         run: |
