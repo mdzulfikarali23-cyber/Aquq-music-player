@@ -22,6 +22,20 @@ jobs:
         run: |
           unzip -q AquaMusicPlayer-Android-Source-v1.3-GitHub-APK-Build.zip -d extracted
           test -f extracted/AquaMusicPlayer/app/build.gradle
+          python3 - <<'PY'
+          from pathlib import Path
+          base = Path("extracted/AquaMusicPlayer/app/src/main/java/com/aquamusic/player")
+          main = base / "MainActivity.java"
+          s = main.read_text()
+          if "import android.content.Context;" not in s:
+              s = s.replace("import android.content.BroadcastReceiver;", "import android.content.BroadcastReceiver;\nimport android.content.Context;")
+          main.write_text(s)
+          service = base / "PlaybackService.java"
+          s = service.read_text()
+          s = s.replace("import androidx.media3.exoplayer.ExoPlayer;", "import androidx.media3.exoplayer.ExoPlayer;\nimport androidx.media3.common.AudioListener;")
+          s = s.replace("new ExoPlayer.AudioListener()", "new AudioListener()")
+          service.write_text(s)
+          PY
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
