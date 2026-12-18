@@ -103,6 +103,11 @@ jobs:
           print("Added missing onOpen callback to FullPlayer")
           PY
 
+      - name: Inspect player composable signatures and call
+        run: |
+          sed -n '75,125p' "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/MainActivity.kt"
+          grep -n -B2 -A18 'private fun FullPlayer\|private fun MiniPlayer\|FullPlayer(' "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/MainActivity.kt"
+
       - name: Build v1.2 debug APK
         run: |
           cd "$PROJECT_DIR"
