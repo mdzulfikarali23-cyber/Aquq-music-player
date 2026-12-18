@@ -87,20 +87,20 @@ jobs:
           print("Aligned Java/Kotlin targets to JVM 17 in", p)
           PY
 
-      - name: Add required MiniPlayer onOpen callback
+      - name: Fix missing HomeScreen onOpen callback
         run: |
           python3 - <<'PY'
           import os
           from pathlib import Path
           p = Path(os.environ["PROJECT_DIR"]) / "app/src/main/java/com/aquamusic/player/MainActivity.kt"
           s = p.read_text()
-          signature = s.find("@Composable private fun MiniPlayer")
-          call = s.find("MiniPlayer(", 0, signature)
-          if call < 0:
-              raise SystemExit("MiniPlayer call site not found")
+          # MiniPlayer already receives its onOpen callback positionally; do not alter it.
+          start = s.find("HomeScreen(")
+          if start < 0:
+              raise SystemExit("HomeScreen call not found")
           depth = 0
           close = -1
-          for i in range(call + len("MiniPlayer("), len(s)):
+          for i in range(start + len("HomeScreen("), len(s)):
               if s[i] == "(":
                   depth += 1
               elif s[i] == ")":
@@ -109,14 +109,14 @@ jobs:
                       break
                   depth -= 1
           if close < 0:
-              raise SystemExit("Could not parse MiniPlayer call")
-          block = s[call:close]
-          if "onOpen" not in block:
-              s = s[:close] + "onOpen = { showPlayer = true },\n                    " + s[close:]
+              raise SystemExit("Could not parse HomeScreen call")
+          call = s[start:close]
+          if "onOpen" not in call:
+              s = s[:close] + ", onOpen = { showPlayer = true }" + s[close:]
           p.write_text(s)
-          print("Added required onOpen callback to MiniPlayer call")
+          print("Added missing onOpen callback to HomeScreen call")
           PY
-          nl -ba "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/MainActivity.kt" | sed -n '100,120p'
+          nl -ba "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/MainActivity.kt" | sed -n '105,123p'
 
       - name: Inspect player composable signatures and call
         run: |
