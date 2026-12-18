@@ -19,3 +19,5 @@ The ZIP includes a GitHub Actions workflow. To build using GitHub Actions, extra
 **Note:** This source has not yet been compiled or device-tested here.
 
 Build pipeline update: corrected the HomeScreen callback wiring for the v1.2 APK workflow.
+
+Build trigger refresh.
