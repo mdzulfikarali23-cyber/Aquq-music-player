@@ -58,10 +58,12 @@ jobs:
       - name: Align Java and Kotlin JVM targets
         run: |
           python3 - <<'PY'
+          import os
           from pathlib import Path
-          p = Path("$PROJECT_DIR/app/build.gradle")
+          project = Path(os.environ["PROJECT_DIR"])
+          p = project / "app/build.gradle"
           if not p.exists():
-              p = Path("$PROJECT_DIR/app/build.gradle.kts")
+              p = project / "app/build.gradle.kts"
           s = p.read_text()
           if "compileOptions" not in s:
               s = s.replace("android {", """android {
