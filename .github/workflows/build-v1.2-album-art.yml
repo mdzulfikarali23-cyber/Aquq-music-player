@@ -87,21 +87,18 @@ jobs:
           print("Aligned Java/Kotlin targets to JVM 17 in", p)
           PY
 
-      - name: Fix missing FullPlayer onOpen callback
+      - name: Remove incorrect onOpen argument from PlayerScreen
         run: |
           python3 - <<'PY'
           import os
           from pathlib import Path
           p = Path(os.environ["PROJECT_DIR"]) / "app/src/main/java/com/aquamusic/player/MainActivity.kt"
           s = p.read_text()
-          needle = "                        favorite = songs[selected].id in favorites"
-          if needle not in s:
-              raise SystemExit("Expected FullPlayer favorite argument not found; refusing unsafe edit")
-          if "onOpen = { showPlayer = false }" not in s:
-              s = s.replace(needle, "                        onOpen = { showPlayer = false },\n" + needle, 1)
+          s = s.replace("                        onOpen = { showPlayer = false },\n", "", 1)
           p.write_text(s)
-          print("Added missing onOpen callback to FullPlayer")
+          print("Removed unsupported onOpen named argument from PlayerScreen call")
           PY
+          nl -ba "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/MainActivity.kt" | sed -n '90,125p'
 
       - name: Inspect player composable signatures and call
         run: |
