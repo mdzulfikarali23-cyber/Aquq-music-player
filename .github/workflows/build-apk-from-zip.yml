@@ -20,18 +20,25 @@ jobs:
 
       - name: Extract base Android source
         run: |
-          unzip -q AquaMusicPlayer-Android-Source-v1.3-GitHub-APK-Build.zip -d extracted
-          test -f extracted/AquaMusicPlayer/app/build.gradle
+          unzip -q AquaMusicPlayer-Android-Source-v1.2-Album-Art.zip -d extracted
+          PROJECT_DIR="$(dirname "$(find extracted -type f -path '*/app/build.gradle' -print -quit)")"
+          if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/src/main/AndroidManifest.xml" ]; then
+            echo "Android project structure not found in v1.2 source archive"
+            find extracted -maxdepth 4 -type f | head -80
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          test -f "$PROJECT_DIR/src/main/java/com/aquamusic/player/PlaybackService.java"
 
       - name: Apply v1.4 Light UI source
         run: |
-          cp source-overrides/app/build.gradle extracted/AquaMusicPlayer/app/build.gradle
-          cp source-overrides/app/src/main/java/com/aquamusic/player/MainActivity.java extracted/AquaMusicPlayer/app/src/main/java/com/aquamusic/player/MainActivity.java
-          cp source-overrides/app/src/main/java/com/aquamusic/player/Song.java extracted/AquaMusicPlayer/app/src/main/java/com/aquamusic/player/Song.java
-          cp source-overrides/app/src/main/res/values/styles.xml extracted/AquaMusicPlayer/app/src/main/res/values/styles.xml
+          cp source-overrides/app/build.gradle "$PROJECT_DIR/app/build.gradle"
+          cp source-overrides/app/src/main/java/com/aquamusic/player/MainActivity.java "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/MainActivity.java"
+          cp source-overrides/app/src/main/java/com/aquamusic/player/Song.java "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/Song.java"
+          cp source-overrides/app/src/main/res/values/styles.xml "$PROJECT_DIR/app/src/main/res/values/styles.xml"
           python3 - <<'PY'
           from pathlib import Path
-          service = Path("extracted/AquaMusicPlayer/app/src/main/java/com/aquamusic/player/PlaybackService.java")
+          service = Path("${PROJECT_DIR}/src/main/java/com/aquamusic/player/PlaybackService.java")
           s = service.read_text()
           start = s.find("        player.addAudioListener(")
           if start != -1:
@@ -72,7 +79,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build debug APK
-        working-directory: extracted/AquaMusicPlayer
+        working-directory: ${{ env.PROJECT_DIR }}
         run: gradle --no-daemon assembleDebug
 
       - name: Upload APK artifact
