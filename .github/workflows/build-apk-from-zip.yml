@@ -1,11 +1,11 @@
-name: Build Aqua Music Player APK
+name: Build Aqua Music Player v1.4 APK
 
 on:
   workflow_dispatch:
   push:
     branches: [bright-wash-limited]
     paths:
-      - 'AquaMusicPlayer-Android-Source-v1.3-GitHub-APK-Build.zip'
+      - 'source-overrides/**'
       - '.github/workflows/build-apk-from-zip.yml'
 
 permissions:
@@ -18,24 +18,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android source and apply compatibility fixes
+      - name: Extract base Android source
         run: |
           unzip -q AquaMusicPlayer-Android-Source-v1.3-GitHub-APK-Build.zip -d extracted
           test -f extracted/AquaMusicPlayer/app/build.gradle
+
+      - name: Apply v1.4 Light UI source
+        run: |
+          cp source-overrides/app/build.gradle extracted/AquaMusicPlayer/app/build.gradle
+          cp source-overrides/app/src/main/java/com/aquamusic/player/MainActivity.java extracted/AquaMusicPlayer/app/src/main/java/com/aquamusic/player/MainActivity.java
+          cp source-overrides/app/src/main/java/com/aquamusic/player/Song.java extracted/AquaMusicPlayer/app/src/main/java/com/aquamusic/player/Song.java
+          cp source-overrides/app/src/main/res/values/styles.xml extracted/AquaMusicPlayer/app/src/main/res/values/styles.xml
           python3 - <<'PY'
           from pathlib import Path
-          base = Path("extracted/AquaMusicPlayer/app/src/main/java/com/aquamusic/player")
-
-          main = base / "MainActivity.java"
-          s = main.read_text()
-          if "import android.content.Context;" not in s:
-              s = s.replace(
-                  "import android.content.BroadcastReceiver;",
-                  "import android.content.BroadcastReceiver;\nimport android.content.Context;"
-              )
-          main.write_text(s)
-
-          service = base / "PlaybackService.java"
+          service = Path("extracted/AquaMusicPlayer/app/src/main/java/com/aquamusic/player/PlaybackService.java")
           s = service.read_text()
           start = s.find("        player.addAudioListener(")
           if start != -1:
@@ -82,6 +78,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AquaMusicPlayer-debug-apk
+          name: AquaMusicPlayer-v1.4-Light-UI-debug-apk
           path: extracted/AquaMusicPlayer/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
