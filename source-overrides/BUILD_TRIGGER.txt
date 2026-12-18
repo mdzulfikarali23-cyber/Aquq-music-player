@@ -1,0 +1,1 @@
+Build pipeline verification requested on 2026-12-19. This trigger rebuilds the currently committed source-overrides; it does not represent the new v1.5 redesign source.
