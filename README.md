@@ -21,3 +21,6 @@ The ZIP includes a GitHub Actions workflow. To build using GitHub Actions, extra
 Build pipeline update: corrected the HomeScreen callback wiring for the v1.2 APK workflow.
 
 Build trigger refresh.
+
+
+Launcher icon: the v1.2 GitHub Actions build now generates an adaptive Aqua/Purple launcher icon and assigns it in AndroidManifest.xml.
