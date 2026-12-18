@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
     private void buildUi(){
         root=col();root.setBackgroundColor(BG);root.setPadding(18,16,18,12);
         ScrollView sc=new ScrollView(this);sc.setFillViewport(true);LinearLayout page=col();sc.addView(page);root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
-        LinearLayout header=row();LinearLayout brand=col();brand.addView(txt("Aqua Music Player",25,PURPLE,true));brand.addView(txt("FEEL THE MUSIC • YOUR WAY",10,MUTED,true));header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout header=row();ImageView logo=new ImageView(this);logo.setImageResource(com.aquamusic.player.R.drawable.aqua_logo);logo.setScaleType(ImageView.ScaleType.CENTER_CROP);LinearLayout.LayoutParams logoLp=new LinearLayout.LayoutParams(54,54);logoLp.setMargins(0,0,12,0);header.addView(logo,logoLp);LinearLayout brand=col();brand.addView(txt("Aqua Music Player",23,PURPLE,true));brand.addView(txt("FEEL THE MUSIC • YOUR WAY",10,MUTED,true));header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         TextView eq=txt("♫",28,PURPLE,true);eq.setGravity(Gravity.CENTER);eq.setBackground(shape(LILAC,18));header.addView(eq,new LinearLayout.LayoutParams(48,48));eq.setOnClickListener(v->showEqualizer());page.addView(header);
         TextView welcome=txt("Your music library",21,DARK,true);LinearLayout.LayoutParams wp=new LinearLayout.LayoutParams(-1,-2);wp.topMargin=22;page.addView(welcome,wp);
         page.addView(txt("All your favourite sounds in one place",13,MUTED,false));
