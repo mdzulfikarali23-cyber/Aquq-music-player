@@ -17,3 +17,5 @@ The complete Android Studio source project is included in `AquaMusicPlayer-Andro
 The ZIP includes a GitHub Actions workflow. To build using GitHub Actions, extract the project contents into the repository root (so `settings.gradle` and `app/` are at the root), then run the **Build Android APK** workflow from the Actions tab.
 
 **Note:** This source has not yet been compiled or device-tested here.
+
+Build pipeline update: corrected the HomeScreen callback wiring for the v1.2 APK workflow.
