@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'com.aquamusic.player'
+ compileSdk 35
+ defaultConfig {
+  applicationId 'com.aquamusic.player'
+  minSdk 23
+  targetSdk 35
+  versionCode 5
+  versionName '1.4'
+ }
+}
+dependencies {
+ implementation 'androidx.media3:media3-exoplayer:1.5.1'
+ implementation 'androidx.media3:media3-session:1.5.1'
+ implementation 'androidx.core:core:1.15.0'
+ implementation 'com.google.guava:guava:33.3.1-android'
+ implementation 'androidx.annotation:annotation:1.9.1'
+}
