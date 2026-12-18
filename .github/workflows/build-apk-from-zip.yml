@@ -55,7 +55,7 @@ jobs:
 
       - name: Locate Android SDK Manager
         run: |
-          export ANDROID_HOME="\${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager -print -quit)"
           if [ -z "$SDKMANAGER" ]; then
