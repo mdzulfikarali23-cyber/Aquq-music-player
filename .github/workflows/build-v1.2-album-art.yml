@@ -1,3 +1,5 @@
+
+# Dedicated build pipeline for the v1.2 Album Art source ZIP.
 name: Build Aqua Music Player v1.2 Album Art APK
 
 on:
