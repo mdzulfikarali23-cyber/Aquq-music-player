@@ -1,5 +1,6 @@
 
 # Dedicated build pipeline for the v1.2 Album Art source ZIP.
+# Kotlin DSL compile options use assignment syntax.
 name: Build Aqua Music Player v1.2 Album Art APK
 
 on:
