@@ -1,4 +1,4 @@
-name: Build Aqua Music Player v1.4 APK
+name: Build Aqua Music Player v1.5 APK
 
 on:
   workflow_dispatch:
@@ -43,13 +43,15 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p "$PROJECT_DIR/app/src/main/java/com/aquamusic/player"
-          mkdir -p "$PROJECT_DIR/app/src/main/res/values"
+          mkdir -p "$PROJECT_DIR/app/src/main/res/values" "$PROJECT_DIR/app/src/main/res/drawable"
           rm -f "$PROJECT_DIR/app/build.gradle.kts"
           cp source-overrides/app/build.gradle "$PROJECT_DIR/app/build.gradle"
           cp source-overrides/app/src/main/java/com/aquamusic/player/MainActivity.java "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/MainActivity.java"
           cp source-overrides/app/src/main/java/com/aquamusic/player/Song.java "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/Song.java"
           cp source-overrides/app/src/main/java/com/aquamusic/player/PlaybackService.java "$PROJECT_DIR/app/src/main/java/com/aquamusic/player/PlaybackService.java"
           cp source-overrides/app/src/main/res/values/styles.xml "$PROJECT_DIR/app/src/main/res/values/styles.xml"
+          cp source-overrides/app/src/main/res/drawable/aqua_logo.xml "$PROJECT_DIR/app/src/main/res/drawable/aqua_logo.xml"
+          cp source-overrides/app/src/main/res/drawable/aqua_icon.xml "$PROJECT_DIR/app/src/main/res/drawable/aqua_icon.xml"
 
       - name: Register Media3 playback service in manifest
         working-directory: ${{ env.PROJECT_DIR }}
@@ -72,6 +74,8 @@ jobs:
           app = root.find("application")
           if app is None:
               raise SystemExit("Manifest has no application element")
+          app.set(android + "icon", "@drawable/aqua_icon")
+          app.set(android + "roundIcon", "@drawable/aqua_icon")
           service_name = "com.aquamusic.player.PlaybackService"
           found = any(x.get(android + "name") == service_name for x in app.findall("service"))
           if not found:
@@ -121,6 +125,6 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AquaMusicPlayer-v1.4-Light-UI-debug-apk
+          name: AquaMusicPlayer-v1.5-HD-Branding-debug-apk
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
